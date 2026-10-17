@@ -1,24 +1,61 @@
 # MuJoCo arm: learning reinforcement learning
 
-A step-by-step robotics reinforcement learning project using Gymnasium Reacher-v5.
+A step-by-step robotics reinforcement learning project using Gymnasium Reacher-v5 and Stable-Baselines3 PPO. A two-joint arm learns to move its fingertip toward a target while paying a penalty for motor commands.
 
-## Current progress
+## Setup on Windows PowerShell
 
-`random_arm.py` moves a two-joint arm using random actions and prints its observation and action spaces. No training has been added yet.
-
-## Run on Windows PowerShell
-
-Tested setup: Python 3.13.13 and Gymnasium 1.4.0.
+Used with Python 3.13.13, Gymnasium 1.4.0, and Stable-Baselines3 2.9.0.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe random_arm.py
 ```
 
-## Planned learning steps
+Run the following commands from the project folder with the virtual environment active, or replace `python` with `.\.venv\Scripts\python.exe`.
 
-- Understand observations, actions, rewards, and episodes.
-- Train with PPO using Stable-Baselines3.
-- Compare the trained policy against random actions.
-- Experiment with motor-effort penalties and observation noise.
+## Scripts and run order
+
+| Command | Purpose |
+| --- | --- |
+| `python random_arm.py` | Display random actions, observations, and first-step reward components |
+| `python train_arm.py` | Train PPO from scratch for 20,480 steps; save `ppo_reacher.zip` |
+| `python continue_arm.py` | Resume that model to 120,832 total steps; save `ppo_reacher_longer.zip` |
+| `python train_low_effort.py` | Train a fresh policy for 120,832 steps with motor penalty weight 0.1; save `ppo_reacher_low_effort.zip` |
+| `python compare_arm.py` | Compare random actions and all three saved policies |
+| `python watch_arm.py` | Display the lower-penalty policy over ten episodes |
+| `python noise_arm.py` | Test the longer original-penalty policy with noisy fingertip-offset measurements |
+
+The first two training scripts use the installed environment's default motor penalty weight of 1.0. Training uses seed 42 and CPU execution. Each episode lasts 50 steps. PPO collects batches of 2,048 steps, so the initial 20,000-step request runs to 20,480 steps. Evaluation never updates the policy.
+
+Model ZIP files and the virtual environment are excluded from Git. Train the models in the order above before running comparison, watching, or noise evaluation. Re-running a training script overwrites its corresponding model file.
+
+## Evaluation checkpoint
+
+Ten episodes per controller, using matching environment seeds 1000 through 1009. Random actions use action-space seed 12345; PPO uses deterministic prediction. Every controller is scored with motor penalty weight 1.0 during evaluation, regardless of its training reward.
+
+| Controller | Mean episode return | Mean fingertip distance (cm) | Mean squared-command sum |
+| --- | ---: | ---: | ---: |
+| Random | -42.804 | 21.43 | 0.6417 |
+| PPO, first run | -14.246 | 19.14 | 0.0935 |
+| PPO, longer run | -7.822 | 15.22 | 0.0043 |
+| PPO, lower motor penalty | -64.351 | 16.93 | 1.1177 |
+
+Distance is averaged over all post-action steps, rather than only at episode end. The squared-command sum is `action[0]**2 + action[1]**2`; it measures command size, not physical energy. More training improved distance in this experiment. The lower-penalty policy used stronger commands and visibly spun rapidly, without improving average distance over the longer original-penalty policy.
+
+## Observation-noise checkpoint
+
+The longer original-penalty model was evaluated without retraining. Independent zero-mean Gaussian noise was added only to observation indices 8 and 9 (fingertip minus target, in metres). All other observations stayed accurate. Distances were measured from the uncorrupted observations. Noise generators use seeds 2000 through 2009, and each noise level uses the same ten environment seeds.
+
+| Noise standard deviation per axis | Mean return | Mean true distance (cm) |
+| --- | ---: | ---: |
+| 0 cm | -7.822 | 15.22 |
+| 1 cm | -7.815 | 15.20 |
+| 3 cm | -7.806 | 15.17 |
+
+These noise levels had little effect in this test. The small differences do not show that noise improves reaching or establish robustness to other sensor errors.
+
+## Limits and next step
+
+These are exploratory results from one training seed per setting and ten evaluation starts, without confidence intervals. The original-penalty model was trained in two sessions, while the lower-penalty model was trained continuously; this also limits attributing differences solely to the reward weight. Installed dependency versions, hardware, and random-number state can affect reproduction.
+
+Next: evaluate the longer original-penalty model with fingertip-offset observations replaced by zeros, to investigate its sensitivity to those inputs. This will test an already trained policy, without retraining it.

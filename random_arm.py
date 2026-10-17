@@ -13,6 +13,10 @@ for step in range(500):
         print("First random action:", action)
     observation, reward, terminated, truncated, info = env.step(action)
 
+    if step == 0:
+        print("First step reward:", reward)
+        print("First step reward components:", info)
+
     if terminated or truncated:
         observation, info = env.reset()
 
