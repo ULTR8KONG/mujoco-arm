@@ -5,6 +5,7 @@ from stable_baselines3 import PPO
 TARGET_DISTANCE = 0.03
 DISTANCE_REWARD = 2.0
 ADDITIONAL_TIMESTEPS = 500_000
+SEED = 42
 
 
 class HoldingRewardWrapper(gym.Wrapper):
@@ -19,12 +20,14 @@ class HoldingRewardWrapper(gym.Wrapper):
 
 
 env = HoldingRewardWrapper(gym.make("Reacher-v5"))
+env.action_space.seed(SEED)
 
 try:
     model = PPO.load(
         "ppo_reacher_500k_backup",
         env=env,
         device="cpu",
+        print_system_info=False,
     )
 
     model.learn(

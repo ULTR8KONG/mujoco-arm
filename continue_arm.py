@@ -1,8 +1,11 @@
 import gymnasium as gym
 from stable_baselines3 import PPO
 
+SEED = 42
+
 # Keep the same environment and reward as the first training run.
 env = gym.make("Reacher-v5")
+env.action_space.seed(SEED)
 
 try:
     # Resume the saved learner instead of creating a new one.

@@ -12,7 +12,9 @@ python -m venv .venv
 ```
 
 Run the following commands from the project folder with the virtual environment active, or replace `python` with `.\.venv\Scripts\python.exe`.
+## Demonstration
 
+![PPO holding-policy reaching the Reacher target](demo.gif)
 ## Scripts and run order
 
 | Command | Purpose |
@@ -21,7 +23,8 @@ Run the following commands from the project folder with the virtual environment 
 | `python train_arm.py` | Train PPO from scratch for 20,480 steps; save `ppo_reacher.zip` |
 | `python continue_arm.py` | Resume that model to 120,832 total steps; save `ppo_reacher_longer.zip` |
 | `python train_low_effort.py` | Train a fresh policy for 120,832 steps with motor penalty weight 0.1; save `ppo_reacher_low_effort.zip` |
-| `python train_500k.py` | Continue the 500k backup with a near-target holding reward; save `ppo_reacher_holding.zip` |
+| `python train_holding.py` | Continue the 500k backup with a near-target holding reward; save `ppo_reacher_holding.zip` |
+| `python record_demo.py` | Record `demo.gif` from the holding-policy model |
 | `python compare_arm.py` | Compare random actions and all saved policies |
 | `python watch_arm.py` | Display the holding-policy model over ten episodes |
 | `python noise_arm.py` | Test the holding policy with noisy fingertip-offset measurements |
@@ -29,7 +32,7 @@ Run the following commands from the project folder with the virtual environment 
 | `python evaluate_reaching.py --max-steps 50` | Measure reaching over 100 standard episodes |
 | `python evaluate_reaching.py --max-steps 200` | Measure reaching over 100 longer episodes |
 
-The first two training scripts use the installed environment's default motor penalty weight of 1.0. Training uses seed 42 and CPU execution. Each episode lasts 50 steps. PPO collects batches of 2,048 steps, so the initial 20,000-step request runs to 20,480 steps. Evaluation never updates the policy.
+The training scripts use seed 42 and CPU execution, except where the continuation script resumes the saved learner's existing training state. Each episode lasts 50 steps. PPO collects batches of 2,048 steps, so the initial 20,000-step request runs to 20,480 steps. Evaluation never updates the policy.
 
 Model ZIP files and the virtual environment are excluded from Git. Train the models in the order above before running comparison, watching, or noise evaluation. Re-running a training script overwrites its corresponding model file.
 
