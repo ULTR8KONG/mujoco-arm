@@ -7,3 +7,6 @@ __pycache__/
 ppo_reacher.zip
 ppo_reacher_longer.zip
 ppo_reacher_low_effort.zip
+ppo_reacher_500k.zip
+ppo_reacher_500k_backup.zip
+ppo_reacher_holding.zip

@@ -4,7 +4,6 @@ import gymnasium as gym
 import numpy as np
 from stable_baselines3 import PPO
 
-MODEL_NAME = "ppo_reacher_longer"
 EPISODES = 100
 TARGET_DISTANCE = 0.03  # 3 cm, measured in metres.
 HOLD_STEPS = 10
@@ -14,9 +13,13 @@ parser.add_argument(
     "--max-steps", type=int, choices=(50, 200), default=50,
     help="Episode length: 50 steps is 1 second; 200 steps is 4 seconds.",
 )
+parser.add_argument(
+    "--model", default="ppo_reacher_500k",
+    help="Saved PPO model name or path, without the .zip extension.",
+)
 args = parser.parse_args()
 
-model = PPO.load(MODEL_NAME, device="cpu")
+model = PPO.load(args.model, device="cpu")
 env = gym.make("Reacher-v5", reward_control_weight=1.0, max_episode_steps=args.max_steps)
 final_distances = []
 final_joint_speeds = []
@@ -44,7 +47,7 @@ try:
         ):
             held_count += 1
 
-    print(f"Model: {MODEL_NAME}")
+    print(f"Model: {args.model}")
     print(f"Episodes: {EPISODES}, seeds 1000 through {999 + EPISODES}")
     print(f"Episode duration: {env.spec.max_episode_steps} steps ({env.spec.max_episode_steps * env.unwrapped.dt:.2f} simulated seconds)")
     print(f"Mean final fingertip distance: {100 * np.mean(final_distances):.2f} cm")

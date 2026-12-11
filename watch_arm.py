@@ -1,8 +1,8 @@
 import gymnasium as gym
 from stable_baselines3 import PPO
 
-model = PPO.load("ppo_reacher_longer", device="cpu")
-print("Watching model: ppo_reacher_longer")
+model = PPO.load("ppo_reacher_holding", device="cpu")
+print("Watching model: ppo_reacher_holding")
 env = gym.make("Reacher-v5", render_mode="human", reward_control_weight=1.0)
 episode_returns = []
 

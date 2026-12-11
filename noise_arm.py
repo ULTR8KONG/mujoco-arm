@@ -2,7 +2,7 @@ import gymnasium as gym
 import numpy as np
 from stable_baselines3 import PPO
 
-model = PPO.load("ppo_reacher_longer", device="cpu")
+model = PPO.load("ppo_reacher_holding", device="cpu")
 env = gym.make("Reacher-v5", reward_control_weight=1.0)
 
 try:

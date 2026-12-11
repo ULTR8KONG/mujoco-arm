@@ -6,6 +6,8 @@ policies = {
     "Random": None,
     "PPO first run": PPO.load("ppo_reacher", device="cpu"),
     "PPO longer run": PPO.load("ppo_reacher_longer", device="cpu"),
+    "PPO 500k run": PPO.load("ppo_reacher_500k", device="cpu"),
+    "PPO holding run": PPO.load("ppo_reacher_holding", device="cpu"),
     "PPO lower penalty": PPO.load("ppo_reacher_low_effort", device="cpu"),
 }
 # Use the same reward formula for every policy during evaluation.
