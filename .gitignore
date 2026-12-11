@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+ppo_reacher.zip
+ppo_reacher_longer.zip
+ppo_reacher_low_effort.zip
